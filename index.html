@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Pleine forme</title>
+<title>Pleine Forme</title>
 <meta name="description" content="Suivi personnel de l’alimentation, du sport et du poids.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#EEF3F9">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Pleine forme">
+<meta name="apple-mobile-web-app-title" content="Pleine Forme">
 <meta name="format-detection" content="telephone=no">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icone-192.png">
@@ -201,6 +201,8 @@ details.carte.pli{padding-top:8px;padding-bottom:8px}
 details.carte.pli>.liste{padding:0}details.carte.pli>.liste>div{padding-left:0;padding-right:0}
 .solde .l+.l{margin-top:4px}.solde b{font-size:16px}.solde strong{font-size:21px;font-weight:600;letter-spacing:-.4px;white-space:nowrap}.solde .def{color:var(--bleu)}.solde .exc{color:var(--haut-t)}
 label.l[hidden]{display:none}
+/* iPhone : sans cela, un champ de date garde sa largeur propre et dépasse de son cadre. */
+label{min-width:0}input[type=date]{-webkit-appearance:none;appearance:none;display:block;box-sizing:border-box;width:100%;min-width:0;max-width:100%;min-height:50px}input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0}
 </style>
 </head>
 <body>
@@ -1001,8 +1003,8 @@ const texteAge = (ne, an) => estDate(ne) && ne <= auj() ? `${C.age({ ne }, auj()
 const formProfil = p => `<div class="photo" id="photo">${(photo = p.photo || null, blocPhoto())}</div>
 <label>Prénom<input name="prenom" value="${esc(p.prenom || '')}" maxlength="24" autocomplete="given-name" autocapitalize="words" spellcheck="false"></label>
 <div><span class="lab" style="margin-bottom:6px">Sexe</span>${bascule('sexe', p.sexe, [['H', 'Homme'], ['F', 'Femme']])}</div>
-<div class="deux"><label>Date de naissance<input type="date" name="ne" value="${p.ne || ''}" min="1920-01-01" max="${auj()}" autocomplete="bday"><span class="d" id="age" style="font-weight:400">${texteAge(p.ne, p.naissance)}</span></label>${champ('taille', 'Taille (cm)', p.taille)}</div>
-<div class="deux">${p.fait ? '' : champ('poids', 'Poids (kg)', p.poids)}${champ('poidsVise', 'Poids visé (facultatif)', p.poidsVise ?? '')}</div>
+<label>Date de naissance<input type="date" name="ne" value="${p.ne || ''}" min="1920-01-01" max="${auj()}" autocomplete="bday"><span class="d" id="age" style="font-weight:400">${texteAge(p.ne, p.naissance)}</span></label>
+<div class="deux">${champ('taille', 'Taille (cm)', p.taille)}${p.fait ? champ('poidsVise', 'Poids visé (facultatif)', p.poidsVise ?? '') : champ('poids', 'Poids (kg)', p.poids)}</div>${p.fait ? '' : champ('poidsVise', 'Poids visé (facultatif)', p.poidsVise ?? '')}
 <label>Tes journées, hors sport<select name="activite">${opts(ACT, p.activite ?? 1.35)}</select></label>
 <label>Objectif<select name="objectif">${opts(OBJ, p.objectif ?? 400)}</select></label>`;
 function lireProfil(f, base = {}) {
@@ -1020,7 +1022,7 @@ function lireProfil(f, base = {}) {
   return p;
 }
 function accueil() {
-  $('main').innerHTML = `<div style="padding-top:12px"><h1 style="font-size:40px;letter-spacing:-1.5px">Pleine forme</h1><p class="d" style="font-size:17px;margin-top:6px">Ce que tu manges, ce que tu dépenses, et pourquoi ton poids bouge.</p></div>
+  $('main').innerHTML = `<div style="padding-top:12px"><h1 style="font-size:40px;letter-spacing:-1.5px">Pleine Forme</h1><p class="d" style="font-size:17px;margin-top:6px">Ce que tu manges, ce que tu dépenses, et pourquoi ton poids bouge.</p></div>
 <form class="carte" data-f="accueil" style="display:flex;flex-direction:column;gap:16px" novalidate><h2>Ton profil de départ</h2>${formProfil({})}<p class="err" role="alert"></p><button class="bt">Commencer</button></form>
 <button class="bt p" data-a="demo">Découvrir avec des données d’exemple</button><button class="lien" data-a="importer">Restaurer une sauvegarde</button>
 <p class="d">Tout reste sur cet appareil. Les calories sont des estimations et ne remplacent pas un avis médical.</p>`;
@@ -1369,7 +1371,7 @@ $('#image').addEventListener('change', async e => {
 $('#fichier').addEventListener('change', async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
   let n = null; try { n = f.size < 2e7 ? nettoyer(JSON.parse(await f.text())) : null; } catch {}
-  if (!n) return toast('Ce fichier n’est pas une sauvegarde Pleine forme.');
+  if (!n) return toast('Ce fichier n’est pas une sauvegarde Pleine Forme.');
   const av = S, avD = demo; demo = false; S = n; if (!await garder()) { S = av; demo = avD; return; } Base.oter(CLE_DEMO); fermer(); ui.tab = 'jour'; ui.d = auj(); ui.ref = null; dessiner(true);
   toast('Sauvegarde restaurée', av.profil && !avD ? () => { S = av; garder(); dessiner(); } : null);
 });
